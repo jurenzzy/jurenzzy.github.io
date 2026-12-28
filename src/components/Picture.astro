@@ -1,0 +1,17 @@
+---
+interface Props {
+  image: string;
+  imageDark?: string;
+  alt: string;
+}
+const { image, imageDark, alt } = Astro.props;
+---
+
+<picture>
+  {imageDark && <source media="(prefers-color-scheme: dark)" srcset={imageDark} />}
+  <img src={image} alt={alt} loading="lazy" />
+</picture>
+
+<style>
+  img { width: 100%; }
+</style>

@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import Picture from "../components/Picture.astro";
+import { site } from "../site";
+---
+
+<Base title="About" description="Jure Martinić, software engineer at Abysalto and master's student at FESB in Split, Croatia.">
+  <div class="page-head">
+    <h1>About me</h1>
+  </div>
+  <div class="route">
+    <Picture
+      image="/images/story-light.svg"
+      imageDark="/images/story-dark.svg"
+      alt="A bus drives along my route so far. 2017, first code at a coding school. 2020, bus tracker, 4th in Croatia. 2025, Java backend at Abysalto. 2026, digital twin, my bachelor's thesis. Next stop in 2028, a master's degree."
+    />
+  </div>
+  <div class="prose">
+    <p>
+      At 16 I built live bus tracking for Split, because the city had none. I did all of it myself: the GPS hardware, the
+      web app and the map. It came 4th in Croatia and earned me a direct place at university.
+    </p>
+    <p>
+      I still like problems where software has to keep up with the real world. That is how my bachelor's thesis ended up
+      with a cardboard box on my desk and its copy in a simulated warehouse.
+    </p>
+    <p>
+      At Abysalto I build Java and Spring Boot backends on IBM Db2. I'm also studying for a master's in computer science
+      at FESB, University of Split.
+    </p>
+    <h2>What I work with</h2>
+    <ul>
+      <li>Backend: Java, Spring Boot, REST APIs, SQL, Docker</li>
+      <li>Simulation and vision: NVIDIA Isaac Sim, OpenUSD, OpenCV, MQTT</li>
+      <li>Also: Python, C#, React, Arduino</li>
+    </ul>
+    <h2>Say hello</h2>
+    <p>
+      Write to <a href={`mailto:${site.email}`}>{site.email}</a>, or find me on <a href={site.linkedin}>LinkedIn</a> and
+      <a href={site.github}>GitHub</a>.
+    </p>
+  </div>
+</Base>
+
+<style>
+  .route { margin-bottom: 3rem; }
+</style>

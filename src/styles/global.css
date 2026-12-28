@@ -1,0 +1,111 @@
+/* Colours come from the warehouse: concrete floor, blue racks, yellow floor tape. */
+:root {
+  color-scheme: light dark;
+
+  --page: #f6f8f9;
+  --surface: #ffffff;
+  --ink: #18222d;
+  --muted: #566473;
+  --rule: #d3dbe2;
+  --link: #1d5bb8;
+  --on-link: #ffffff;
+  --tape: #f2be22;
+  --code: #eaeff3;
+
+  --floor-top: #e6eaee;  --floor-left: #c2cad3;  --floor-right: #b1bac5;
+  --rack-top: #4c82d8;   --rack-left: #2f63b8;   --rack-right: #264f95;
+  --deck-top: #c9d1da;   --deck-left: #a9b4c0;   --deck-right: #98a4b2;
+  --stock-top: #bac4cf;  --stock-left: #a0acb9;  --stock-right: #8d9aa8;
+  --box-top: #ddb483;    --box-left: #c4965f;    --box-right: #ab7f4b;
+  --wood-top: #e3cba0;   --wood-left: #c6a974;   --wood-right: #b1945f;
+  --robot-top: #3a434e;  --robot-left: #262d36;  --robot-right: #1b2129;
+  --grid: #d8dee4;  --lane: #b4bec9;  --paint: #7d8896;  --route: #1f6feb;
+  --seal: #eed3af;  --plate: #525d6a; --ready: #2da44e;  --empty: #98a4b2;
+  --shadow: rgb(27 33 41 / 0.16);
+
+  --body: "Barlow", system-ui, sans-serif;
+  --sign: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #10161d;
+    --surface: #18212b;
+    --ink: #e9eff5;
+    --muted: #9baab9;
+    --rule: #2a3744;
+    --link: #82b6ff;
+    --on-link: #0e1722;
+    --tape: #e3b341;
+    --code: #1c2732;
+
+    --floor-top: #1d2630;  --floor-left: #151d26;  --floor-right: #121921;
+    --rack-top: #5b94ec;   --rack-left: #3b72cb;   --rack-right: #2e5ca8;
+    --deck-top: #465361;   --deck-left: #364250;   --deck-right: #2c3743;
+    --stock-top: #4b5967;  --stock-left: #3b4754;  --stock-right: #303b47;
+    --box-top: #d3a874;    --box-left: #b48651;    --box-right: #97703f;
+    --wood-top: #c8ac7c;   --wood-left: #a58958;   --wood-right: #8c7347;
+    --robot-top: #f0f4f8;  --robot-left: #c6d0da;  --robot-right: #a7b3c0;
+    --grid: #25303b;  --lane: #3b4857;  --paint: #8593a3;  --route: #58a6ff;
+    --seal: #e6c79d;  --plate: #dce4ec; --ready: #3fb950;  --empty: #556270;
+    --shadow: rgb(0 0 0 / 0.4);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1.125rem/1.6 var(--body);
+}
+img, svg { display: block; max-width: 100%; height: auto; }
+a { color: var(--link); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--tape); outline-offset: 3px; }
+
+h1, h2, h3 { font-family: var(--sign); font-weight: 600; line-height: 1.12; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.5rem, 1.8rem + 2.6vw, 3.5rem); letter-spacing: -0.012em; line-height: 1.04; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.5rem; }
+p { margin: 0; text-wrap: pretty; }
+
+.wrap { width: 100%; max-width: 78rem; margin-inline: auto; padding-inline: var(--gutter); }
+.section { margin-top: clamp(4rem, 9vw, 7rem); }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.page-head { padding-block: clamp(2rem, 6vw, 4rem) 2.5rem; display: grid; gap: 1rem; }
+.page-head p { max-width: 42rem; color: var(--muted); }
+.muted { color: var(--muted); }
+
+.button {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: var(--link);
+  color: var(--on-link);
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 3px;
+}
+.button:hover { background: color-mix(in srgb, var(--link) 86%, var(--ink)); }
+
+/* Long text: posts, project pages, about */
+.prose { max-width: 42rem; }
+.prose > * + * { margin-top: 1.25rem; }
+.prose > h2 { margin-top: 3rem; font-size: 1.75rem; }
+.prose > h3 { margin-top: 2rem; font-size: 1.375rem; }
+.prose > :is(h2, h3) + * { margin-top: 0.75rem; }
+.prose :is(ul, ol) { padding-left: 1.35rem; }
+.prose li + li { margin-top: 0.4rem; }
+.prose blockquote { margin-inline: 0; padding-left: 1.25rem; border-left: 4px solid var(--tape); color: var(--muted); }
+.prose img { width: 100%; border-radius: 3px; }
+.prose code { font-size: 0.9em; background: var(--code); padding: 0.12em 0.35em; border-radius: 3px; }
+.prose pre { padding: 1rem 1.25rem; overflow-x: auto; font-size: 0.95rem; line-height: 1.55; border: 1px solid var(--rule); border-radius: 3px; }
+.prose pre code { background: none; padding: 0; font-size: inherit; }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; }
+.prose :is(th, td) { padding: 0.5rem 1.25rem 0.5rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+
+@media (prefers-color-scheme: dark) {
+  .astro-code, .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
+}

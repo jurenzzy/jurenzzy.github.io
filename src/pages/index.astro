@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import Picture from "../components/Picture.astro";
+import PostRow from "../components/PostRow.astro";
+import ProjectRow from "../components/ProjectRow.astro";
+import Warehouse from "../components/Warehouse.astro";
+import { getPosts, getProjects } from "../lib/content";
+import { RACK_A, RACK_B } from "../lib/warehouse";
+
+const projects = await getProjects();
+const posts = await getPosts();
+
+// Rack B holds the first six projects, rack A the four newest posts.
+const items = [
+  ...projects.slice(0, RACK_B.length).map(({ id, data }, i) => ({
+    bay: RACK_B[i], title: data.title, summary: data.summary, href: `/projects/${id}/`, action: "Open project",
+  })),
+  ...posts.slice(0, RACK_A.length).map(({ id, data }, i) => ({
+    bay: RACK_A[i], title: data.title, summary: data.summary, href: `/blog/${id}/`, action: "Read post",
+  })),
+];
+const [lead, ...rest] = projects;
+---
+
+<Base>
+  <Warehouse items={items} />
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Projects</h2>
+      <a href="/projects/">All projects</a>
+    </div>
+    <article class="lead">
+      {lead.data.image && <Picture image={lead.data.image} imageDark={lead.data.imageDark} alt={lead.data.imageAlt} />}
+      <div>
+        <h3><a href={`/projects/${lead.id}/`}>{lead.data.title}</a></h3>
+        <p>{lead.data.summary}</p>
+        <p class="muted">{lead.data.tools.join(", ")}</p>
+      </div>
+    </article>
+    <ul class="rows">
+      {rest.slice(0, 3).map(({ id, data }, i) => (
+        <ProjectRow code={RACK_B[i + 1]} href={`/projects/${id}/`} title={data.title} summary={data.summary} tools={data.tools} />
+      ))}
+    </ul>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="section">
+      <div class="section-head">
+        <h2>Blog</h2>
+        <a href="/blog/">All posts</a>
+      </div>
+      <ul class="rows">
+        {posts.slice(0, 3).map(({ id, data }) => <PostRow href={`/blog/${id}/`} {...data} />)}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+  .lead { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem 2.5rem; align-items: center; margin-bottom: 3rem; }
+  .lead div { display: grid; gap: 0.75rem; }
+  .lead h3 { font-size: 1.875rem; }
+  .lead h3 a { color: var(--ink); text-decoration: none; }
+  .lead h3 a:hover { text-decoration: underline; }
+  @media (max-width: 48rem) { .lead { grid-template-columns: minmax(0, 1fr); } }
+</style>

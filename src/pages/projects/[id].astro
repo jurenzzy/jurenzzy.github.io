@@ -1,0 +1,49 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Picture from "../../components/Picture.astro";
+import { getProjects } from "../../lib/content";
+
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, summary, year, tools, code, video, image, imageDark, imageAlt } = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={title} description={summary}>
+  <article>
+    <div class="page-head">
+      <h1>{title}</h1>
+      <p>{summary}</p>
+    </div>
+    {image && <div class="picture"><Picture image={image} imageDark={imageDark} alt={imageAlt} /></div>}
+    <div class="columns">
+      <div class="prose"><Content /></div>
+      <dl>
+        <dt>Year</dt>
+        <dd>{year}</dd>
+        <dt>Built with</dt>
+        <dd>{tools.join(", ")}</dd>
+        <dt>Links</dt>
+        <dd><a href={code}>Code on GitHub</a></dd>
+        {video && <dd><a href={video}>Demo video</a></dd>}
+      </dl>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .picture { margin-bottom: 2.5rem; max-width: 60rem; }
+  .columns { display: grid; grid-template-columns: minmax(0, 42rem) minmax(0, 15rem); gap: 2rem 4rem; align-items: start; }
+  dl { margin: 0; padding-top: 0.75rem; border-top: 6px solid var(--tape); }
+  dt { color: var(--muted); font-size: 1rem; }
+  dt:not(:first-child) { margin-top: 1rem; }
+  dd { margin: 0; }
+  @media (max-width: 60rem) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+    dl { order: -1; }
+  }
+</style>

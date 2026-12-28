@@ -1,0 +1,253 @@
+---
+import { VIEW, drawScene } from "../lib/warehouse";
+
+export interface Item {
+  bay: string;
+  title: string;
+  summary: string;
+  href: string;
+  action: string;
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+const scene = drawScene(new Map(items.map((item) => [item.bay, item.title])));
+const first = items.find((item) => item.bay === "B1") ?? items[0];
+const sorted = [...items].sort((a, b) => a.bay.localeCompare(b.bay));
+---
+
+<section class="hero" data-warehouse data-first={first.bay}>
+  <div class="words">
+    <h1>Software that keeps up with the real world</h1>
+    <p>
+      I'm Jure Martinić, a software engineer at Abysalto in Split, Croatia, and a master's student in computer science
+      at FESB.
+    </p>
+    <p>Every box in this warehouse is one of my projects or posts. Pick one and the robot will bring it.</p>
+  </div>
+
+  <div class="scene">
+    <svg viewBox={`80 6 1040 ${VIEW.height - 20}`} aria-hidden="true" set:html={scene} />
+    <div class="bays" role="group" aria-label="Boxes in the warehouse">
+      {sorted.map(({ bay, title }) => (
+        <button type="button" data-pick={bay} data-title={title} aria-label={`Fetch box ${bay}: ${title}`}>{bay}</button>
+      ))}
+      <button type="button" class="restock" data-restock hidden>Put the boxes back</button>
+    </div>
+  </div>
+
+  <div class="label" aria-live="polite">
+    {items.map(({ bay, title, summary, href, action }) => (
+      <article data-card={bay} hidden={bay !== first.bay}>
+        <p class="code">{bay}</p>
+        <div>
+          <h2><a href={href}>{title}</a></h2>
+          <p>{summary}</p>
+          <a class="button" href={href}>{action}</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    grid-template-areas: "words scene" "label scene";
+    grid-template-rows: auto 1fr;
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+    padding-top: clamp(1rem, 3vw, 2.5rem);
+  }
+  .words { grid-area: words; display: grid; gap: 1.1rem; align-content: start; }
+  .words p:first-of-type { color: var(--muted); }
+  .scene { grid-area: scene; align-self: center; }
+  .scene svg { width: 100%; overflow: visible; }
+
+  .bays { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+  .bays button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    font: 600 1.0625rem/1 var(--sign);
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .bays button:hover { border-color: var(--link); }
+  .bays button.chosen { border-color: var(--link); box-shadow: inset 0 -4px 0 var(--tape); }
+  .bays button.taken { color: var(--muted); background: transparent; }
+  .bays .restock { background: none; border-color: transparent; color: var(--link); font: 500 1rem/1 var(--body); }
+
+  /* The label that would be stuck on the box */
+  .label { grid-area: label; align-self: start; background: var(--surface); border: 1px solid var(--rule); border-top: 6px solid var(--tape); }
+  .label article { display: grid; grid-template-columns: auto 1fr; gap: 0 1.1rem; padding: 1.1rem 1.25rem 1.35rem; }
+  .label article[hidden] { display: none; }
+  .label .code { font: 600 2.5rem/1 var(--sign); color: var(--muted); }
+  .label h2 { font-size: 1.375rem; }
+  .label h2 a { color: var(--ink); text-decoration: none; }
+  .label h2 a:hover { text-decoration: underline; }
+  .label article p:not(.code) { font-size: 1.0625rem; line-height: 1.5; margin: 0.5rem 0 1rem; }
+
+  .scene :global(.floor-text) { font-family: var(--sign); font-weight: 600; fill: var(--paint); }
+  .scene :global(.lamp) { fill: var(--empty); }
+  .scene :global(.lamp.ready) { fill: var(--ready); }
+  .scene :global(.lamp.active) { fill: var(--tape); r: 9px; }
+  .scene :global([data-pick]) { cursor: pointer; }
+
+  @media (max-width: 60rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "words" "scene" "label"; grid-template-rows: none; gap: 1.5rem; }
+    .words { max-width: 36rem; }
+    .label { max-width: 36rem; width: 100%; }
+  }
+</style>
+
+<script>
+  import { DECK, DOCK, DROP, bayShelf, bayStop, palletPlace, polyline, route, shift } from "../lib/warehouse";
+  import type { Point, Spot } from "../lib/warehouse";
+
+  const root = document.querySelector<HTMLElement>("[data-warehouse]");
+  if (root) start(root);
+
+  function start(root: HTMLElement) {
+    const get = (selector: string) => root.querySelector<SVGGElement>(selector)!;
+    const robot = get("[data-robot]");
+    const behind = get("[data-behind]");
+    const front = get("[data-front]");
+    const path = get("[data-route]");
+    const restock = root.querySelector<HTMLButtonElement>("[data-restock]")!;
+    const lamp = (bay: string) => get(`[data-lamp="${bay}"]`);
+    const button = (bay: string) => root.querySelector<HTMLButtonElement>(`button[data-pick="${bay}"]`)!;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const speed = 5.2; // floor units per second
+
+    const bays = [...root.querySelectorAll<HTMLElement>("[data-card]")].map((card) => card.dataset.card!);
+    const boxes = new Map(bays.map((bay) => [bay, get(`[data-box="${bay}"]`)]));
+    const queue: string[] = [];
+    const pallet: string[] = [];
+    let carrying = "";
+    let busy = false;
+    let touched = false;
+    let robotAt: Point = DOCK;
+
+    bays.forEach((bay) => lamp(bay).classList.add("ready"));
+
+    const stand = (thing: SVGGElement, spot: Point | Spot) =>
+      thing.setAttribute("transform", `translate(${shift(spot).map((v) => v.toFixed(1)).join(" ")})`);
+
+    /** Moves from one spot to another, slowing down at both ends. */
+    function glide(from: readonly number[], to: readonly number[], ms: number, draw: (spot: Spot) => void) {
+      return new Promise<void>((done) => {
+        const began = performance.now();
+        const step = (now: number) => {
+          const t = Math.min(Math.max((now - began) / ms, 0), 1);
+          const eased = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
+          draw(from.map((v, i) => v + (to[i] - v) * eased) as unknown as Spot);
+          if (t < 1) requestAnimationFrame(step);
+          else done();
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    async function drive(to: Point, box?: SVGGElement, stopEarly = () => false) {
+      const corners = route(robotAt, to);
+      for (let i = 1; i < corners.length && !stopEarly(); i++) {
+        const [p, q] = [corners[i - 1], corners[i]];
+        const far = Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
+        await glide(p, q, Math.max(200, (far / speed) * 1000), ([x, y]) => {
+          stand(robot, [x, y]);
+          if (box) stand(box, [x, y, DECK]);
+        });
+        robotAt = q;
+      }
+    }
+
+    async function deliver(bay: string) {
+      const box = boxes.get(bay)!;
+      const place = palletPlace(pallet.length);
+      carrying = bay;
+      lamp(bay).classList.add("active");
+
+      if (!calm.matches) {
+        const stop = bayStop(bay);
+        path.setAttribute("points", polyline([...route(robotAt, stop), ...route(stop, DROP)]));
+        await drive(stop);
+        behind.append(box);
+        lamp(bay).classList.remove("active", "ready");
+        await glide(bayShelf(bay), [...stop, DECK], 420, (spot) => stand(box, spot));
+        await drive(DROP, box);
+        const above: Spot = [DROP[0], DROP[1], place[2] + 0.6];
+        const over: Spot = [place[0], place[1], place[2] + 0.6];
+        await glide([...DROP, DECK], above, 240, (spot) => stand(box, spot));
+        front.append(box);
+        await glide(above, over, 260, (spot) => stand(box, spot));
+        await glide(over, place, 200, (spot) => stand(box, spot));
+        path.removeAttribute("points");
+      }
+      front.append(box);
+      stand(box, place);
+      lamp(bay).classList.remove("active", "ready");
+      button(bay).classList.add("taken");
+      pallet.push(bay);
+      carrying = "";
+    }
+
+    async function work() {
+      if (busy) return;
+      busy = true;
+      restock.hidden = true;
+      while (queue.length) {
+        await deliver(queue.shift()!);
+        if (!queue.length && !calm.matches) await drive(DOCK, undefined, () => queue.length > 0);
+      }
+      busy = false;
+      restock.hidden = false;
+    }
+
+    function show(bay: string) {
+      root.querySelectorAll<HTMLElement>("[data-card]").forEach((card) => (card.hidden = card.dataset.card !== bay));
+      bays.forEach((b) => button(b).classList.toggle("chosen", b === bay));
+    }
+
+    function pick(bay: string) {
+      show(bay);
+      if (bay === carrying || pallet.includes(bay) || queue.includes(bay)) return;
+      queue.push(bay);
+      work();
+    }
+
+    root.addEventListener("click", (event) => {
+      const target = (event.target as Element).closest("[data-pick]");
+      if (!target) return;
+      touched = true;
+      pick(target.getAttribute("data-pick")!);
+    });
+
+    root.addEventListener("pointerover", (event) => {
+      const bay = (event.target as Element).closest("[data-pick]")?.getAttribute("data-pick");
+      bays.forEach((b) => lamp(b).classList.toggle("active", b === bay || b === carrying));
+    });
+
+    restock.addEventListener("click", () => {
+      for (const bay of pallet.splice(0)) {
+        const box = boxes.get(bay)!;
+        get(`[data-shelf="${bay}"]`).append(box);
+        stand(box, bayShelf(bay));
+        lamp(bay).classList.add("ready");
+        button(bay).classList.remove("taken");
+      }
+      restock.hidden = true;
+      button(root.dataset.first!).focus();
+    });
+
+    // One delivery on arrival, so visitors see what the warehouse does.
+    show(root.dataset.first!);
+    if (!calm.matches) setTimeout(() => touched || pick(root.dataset.first!), 900);
+  }
+</script>

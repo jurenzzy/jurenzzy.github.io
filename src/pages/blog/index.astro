@@ -1,0 +1,21 @@
+---
+import Base from "../../layouts/Base.astro";
+import PostRow from "../../components/PostRow.astro";
+import { getPosts } from "../../lib/content";
+
+const posts = await getPosts();
+---
+
+<Base title="Blog" description="Notes by Jure Martinić on backends, digital twins and robots.">
+  <div class="page-head">
+    <h1>Blog</h1>
+    <p>Notes on what I build and what I learn along the way.</p>
+  </div>
+  {posts.length > 0
+    ? <ul class="rows">{posts.map(({ id, data }) => <PostRow href={`/blog/${id}/`} {...data} />)}</ul>
+    : <p>The first post is on its way.</p>}
+</Base>
+
+<style>
+  .rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+</style>

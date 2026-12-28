@@ -1,0 +1,28 @@
+---
+import { formatDate } from "../lib/content";
+interface Props {
+  href: string;
+  title: string;
+  summary: string;
+  date: Date;
+  draft?: boolean;
+}
+const { href, title, summary, date, draft } = Astro.props;
+---
+
+<li>
+  <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+  <div>
+    <h3><a href={href}>{title}</a>{draft && " (draft)"}</h3>
+    <p>{summary}</p>
+  </div>
+</li>
+
+<style>
+  li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.25rem 1.5rem; padding-block: 1.5rem; border-top: 1px solid var(--rule); }
+  time { color: var(--muted); font-size: 1rem; line-height: 1.7; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+  p { margin-top: 0.4rem; max-width: 40rem; }
+  @media (max-width: 48rem) { li { grid-template-columns: minmax(0, 1fr); } }
+</style>
