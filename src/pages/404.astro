@@ -5,7 +5,49 @@ import Base from "../layouts/Base.astro";
 <Base title="Page not found">
   <div class="page-head">
     <h1>This shelf is empty</h1>
-    <p>There is no page at this address. It may have moved, or the link has a typo.</p>
-    <p><a href="/">Back to the warehouse</a></p>
+    <p>There is no page at <code data-address>this address</code>. It may have moved, or the link has a typo.</p>
+    <p data-guess hidden>Were you looking for <a href="/"></a>?</p>
+    <p><a href="/">Go to the home page</a> or <button type="button" data-open-search hidden>search the site</button><noscript>see <a href="/projects/">all projects</a></noscript>.</p>
   </div>
 </Base>
+
+<style>
+  .page-head p { color: var(--ink); }
+  code { overflow-wrap: anywhere; }
+  [data-guess] { font-size: 1.375rem; }
+  button { padding: 0; font: inherit; color: var(--link); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+</style>
+
+<script>
+  import type { Place } from "../lib/places";
+
+  /** Number of single-letter changes that turn one text into the other. */
+  function distance(a: string, b: string) {
+    let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const next = [i];
+      for (let j = 1; j <= b.length; j++) {
+        next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      row = next;
+    }
+    return row[b.length];
+  }
+
+  const last = (path: string) => path.toLowerCase().split("/").filter(Boolean).pop() ?? "";
+  const wanted = last(location.pathname);
+  document.querySelector("[data-address]")!.textContent = location.pathname;
+
+  const places: Place[] = JSON.parse(document.getElementById("places")!.textContent!);
+  const near = places
+    .filter((place) => place.href?.startsWith("/") && place.href !== "/")
+    .map((place) => ({ place, off: distance(wanted, last(place.href!)) / Math.max(wanted.length, last(place.href!).length) }))
+    .sort((a, b) => a.off - b.off)[0];
+  if (wanted && near.off < 0.5) {
+    const guess = document.querySelector<HTMLElement>("[data-guess]")!;
+    const link = guess.querySelector("a")!;
+    link.href = near.place.href!;
+    link.textContent = near.place.name;
+    guess.hidden = false;
+  }
+</script>

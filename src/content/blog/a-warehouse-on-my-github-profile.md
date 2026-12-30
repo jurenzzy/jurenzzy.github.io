@@ -1,5 +1,6 @@
 ---
 title: There is a warehouse on my GitHub profile
+short: GitHub warehouse
 summary: How a profile page with no server and no JavaScript runs a robot that visitors can send to fetch a box.
 date: 2026-12-28
 ---

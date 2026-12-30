@@ -1,0 +1,159 @@
+---
+import { getPlaces } from "../lib/places";
+import { site } from "../site";
+const places = await getPlaces();
+---
+
+<dialog class="search" data-search data-email={site.email} aria-label="Search this site">
+  <input type="text" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" aria-label="Search pages, projects and actions" placeholder="Search pages, projects and actions" autocomplete="off" spellcheck="false" />
+  <ul id="search-results" role="listbox" aria-label="Results"></ul>
+  <p class="none" hidden></p>
+  <p class="keys"><kbd>↑</kbd> <kbd>↓</kbd> to move <kbd>Enter</kbd> to open <kbd>Esc</kbd> to close</p>
+</dialog>
+<p class="toast" role="status" data-toast></p>
+<script type="application/json" id="places" set:html={JSON.stringify(places).replaceAll("<", "\\u003c")} />
+
+<style is:global>
+  .search { width: min(38rem, calc(100vw - 2rem)); margin: 12vh auto auto; padding: 0; color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-top: 6px solid var(--tape); }
+  .search::backdrop { background: rgb(12 18 25 / 0.55); }
+  .search input { width: 100%; padding: 1rem 1.25rem; font: 400 1.25rem/1.4 var(--body); color: inherit; background: none; border: 0; border-bottom: 1px solid var(--rule); outline: 0; }
+  .search input::placeholder { color: var(--muted); opacity: 1; }
+  .search ul { list-style: none; margin: 0; padding: 0.5rem; max-height: min(24rem, 55vh); overflow-y: auto; }
+  .search li[role="presentation"] { padding: 0.65rem 0.75rem 0.2rem; font-size: 0.9375rem; color: var(--muted); }
+  .search li[role="option"] { padding: 0.55rem 0.75rem; line-height: 1.4; border-radius: 3px; cursor: pointer; }
+  .search li[aria-selected="true"] { background: var(--link); color: var(--on-link); }
+  .search .none { padding: 1.25rem; }
+  .search .keys { padding: 0.65rem 1.25rem; font-size: 0.9375rem; color: var(--muted); border-top: 1px solid var(--rule); }
+  .search .keys kbd:not(:first-child) { margin-left: 0.5rem; }
+  .search .keys kbd + kbd { margin-left: 0; }
+  .toast { position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 0; padding: 0.6rem 1.1rem; background: var(--ink); color: var(--page); border-radius: 3px; z-index: 2; }
+  .toast:empty { display: none; }
+  @media (hover: none) { .search .keys { display: none; } }
+</style>
+
+<script>
+  import type { Place } from "../lib/places";
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-search]")!;
+  const input = dialog.querySelector("input")!;
+  const list = dialog.querySelector("ul")!;
+  const none = dialog.querySelector<HTMLElement>(".none")!;
+  const toast = document.querySelector<HTMLElement>("[data-toast]")!;
+  const places: Place[] = JSON.parse(document.getElementById("places")!.textContent!);
+  let found: Place[] = [];
+  let current = 0;
+
+  function say(text: string) {
+    toast.textContent = text;
+    clearTimeout(Number(toast.dataset.timer));
+    toast.dataset.timer = String(setTimeout(() => (toast.textContent = ""), 2500));
+  }
+
+  async function copyEmail() {
+    const email = dialog.dataset.email!;
+    try {
+      await navigator.clipboard.writeText(email);
+      say(`Copied ${email}`);
+    } catch {
+      say(`Copying is blocked here. The address is ${email}`);
+    }
+  }
+
+  function setTheme(theme: string) {
+    if (theme === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = theme;
+    try {
+      if (theme === "system") localStorage.removeItem("theme");
+      else localStorage.setItem("theme", theme);
+    } catch {} // Private windows may refuse to store it. The theme still changes for this page.
+    showTheme();
+  }
+  function showTheme() {
+    const now = document.documentElement.dataset.theme ?? "system";
+    document.querySelectorAll<HTMLInputElement>("input[name=theme]").forEach((radio) => (radio.checked = radio.value === now));
+  }
+
+  function draw() {
+    const wanted = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const rank = (place: Place) => (wanted.every((w) => place.name.toLowerCase().includes(w)) ? 0 : 1);
+    found = places
+      .filter((place) => wanted.every((w) => `${place.name} ${place.words}`.toLowerCase().includes(w)))
+      .sort((a, b) => (wanted.length ? rank(a) - rank(b) : 0));
+    current = 0;
+    list.replaceChildren();
+    let group = "";
+    found.forEach((place, i) => {
+      if (place.group !== group) {
+        group = place.group;
+        const heading = document.createElement("li");
+        heading.role = "presentation";
+        heading.textContent = group;
+        list.append(heading);
+      }
+      const option = document.createElement("li");
+      option.id = `result-${i}`;
+      option.role = "option";
+      option.textContent = place.name;
+      option.addEventListener("click", () => open(place));
+      option.addEventListener("pointermove", () => current !== i && mark(i));
+      list.append(option);
+    });
+    none.hidden = found.length > 0;
+    none.textContent = `Nothing matches "${input.value}". Try a project name, a tool such as Java, or "email".`;
+    mark(0);
+  }
+
+  function mark(i: number) {
+    current = i;
+    list.querySelectorAll("[role=option]").forEach((option, n) => {
+      option.setAttribute("aria-selected", String(n === i));
+      if (n === i) option.scrollIntoView({ block: "nearest" });
+    });
+    if (found.length) input.setAttribute("aria-activedescendant", `result-${i}`);
+    else input.removeAttribute("aria-activedescendant");
+  }
+
+  function open(place: Place | undefined) {
+    if (!place) return;
+    dialog.close();
+    if (place.href) location.href = place.href;
+    else if (place.action === "copy-email") copyEmail();
+    else if (place.action) setTheme(place.action.replace("theme-", ""));
+  }
+
+  function openSearch() {
+    if (dialog.open) return;
+    input.value = "";
+    draw();
+    dialog.showModal();
+  }
+
+  input.addEventListener("input", draw);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (found.length) mark((current + (event.key === "ArrowDown" ? 1 : -1) + found.length) % found.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      open(found[current]);
+    }
+  });
+  dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
+  addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      if (dialog.open) dialog.close();
+      else openSearch();
+    }
+  });
+  document.querySelectorAll<HTMLElement>("[data-open-search]").forEach((button) => {
+    button.hidden = false;
+    button.addEventListener("click", openSearch);
+  });
+  document.querySelectorAll("[data-copy-email]").forEach((button) => button.addEventListener("click", copyEmail));
+  document.querySelectorAll<HTMLInputElement>("input[name=theme]").forEach((radio) => radio.addEventListener("change", () => setTheme(radio.value)));
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+    document.querySelectorAll("[data-key]").forEach((key) => (key.textContent = "⌘ K"));
+  }
+  showTheme();
+</script>

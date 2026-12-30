@@ -7,10 +7,8 @@ interface Props {
 const { image, imageDark, alt } = Astro.props;
 ---
 
-<picture>
-  {imageDark && <source media="(prefers-color-scheme: dark)" srcset={imageDark} />}
-  <img src={image} alt={alt} loading="lazy" />
-</picture>
+<img class:list={[imageDark && "when-light"]} src={image} alt={alt} loading="lazy" />
+{imageDark && <img class="when-dark" src={imageDark} alt={alt} loading="lazy" />}
 
 <style>
   img { width: 100%; }

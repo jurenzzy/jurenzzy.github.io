@@ -1,5 +1,6 @@
 ---
 title: AeroKING
+short: AeroKING
 summary: A flight search that finds low-cost offers through the Amadeus API and answers repeated searches from its own cache.
 order: 3
 year: 2025

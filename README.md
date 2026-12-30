@@ -10,7 +10,7 @@ Copy `src/content/blog/_template.md` to a new file, for example `my-post.md`. Th
 
 ## Add a project
 
-Copy `src/content/projects/_template.md` the same way. The first six projects and the four newest posts each get a box in the warehouse.
+Copy `src/content/projects/_template.md` the same way. The first six projects and the four newest posts each get a box in the warehouse, with the name from `short`.
 
 ## See it on your computer
 
@@ -30,4 +30,6 @@ npm run dev
 | `src/pages/about.astro` | The About page |
 | `src/styles/global.css` | Colours and type |
 | `src/lib/warehouse.ts` | The warehouse: floor plan, routes and drawing |
+| `src/lib/robot.ts` | Moves the robot and reports what happens to each box |
+| `src/lib/places.ts` | What the search can find |
 | `public/` | Pictures and other files, copied as they are |

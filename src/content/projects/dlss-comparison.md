@@ -1,5 +1,6 @@
 ---
 title: DLSS 5 image comparison
+short: DLSS comparison
 summary: A tool that measures how much, and where, a game image changes when NVIDIA DLSS 5 is turned on.
 order: 5
 year: 2026

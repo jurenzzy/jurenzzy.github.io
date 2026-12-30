@@ -1,57 +1,54 @@
-/* Colours come from the warehouse: concrete floor, blue racks, yellow floor tape. */
+/* Colours come from the warehouse: concrete floor, blue racks, yellow floor tape.
+   light-dark() picks the first or second value from the theme in use. */
 :root {
   color-scheme: light dark;
 
-  --page: #f6f8f9;
-  --surface: #ffffff;
-  --ink: #18222d;
-  --muted: #566473;
-  --rule: #d3dbe2;
-  --link: #1d5bb8;
-  --on-link: #ffffff;
-  --tape: #f2be22;
-  --code: #eaeff3;
-
-  --floor-top: #e6eaee;  --floor-left: #c2cad3;  --floor-right: #b1bac5;
-  --rack-top: #4c82d8;   --rack-left: #2f63b8;   --rack-right: #264f95;
-  --deck-top: #c9d1da;   --deck-left: #a9b4c0;   --deck-right: #98a4b2;
-  --stock-top: #bac4cf;  --stock-left: #a0acb9;  --stock-right: #8d9aa8;
-  --box-top: #ddb483;    --box-left: #c4965f;    --box-right: #ab7f4b;
-  --wood-top: #e3cba0;   --wood-left: #c6a974;   --wood-right: #b1945f;
-  --robot-top: #3a434e;  --robot-left: #262d36;  --robot-right: #1b2129;
-  --grid: #d8dee4;  --lane: #b4bec9;  --paint: #7d8896;  --route: #1f6feb;
-  --seal: #eed3af;  --plate: #525d6a; --ready: #2da44e;  --empty: #98a4b2;
-  --shadow: rgb(27 33 41 / 0.16);
-
+  --page: light-dark(#f6f8f9, #10161d);
+  --surface: light-dark(#ffffff, #18212b);
+  --ink: light-dark(#18222d, #e9eff5);
+  --muted: light-dark(#566473, #9baab9);
+  --rule: light-dark(#d3dbe2, #2a3744);
+  --link: light-dark(#1d5bb8, #82b6ff);
+  --on-link: light-dark(#ffffff, #0e1722);
+  --tape: light-dark(#f2be22, #e3b341);
+  --code: light-dark(#eaeff3, #1c2732);
+  --floor-top: light-dark(#e6eaee, #1d2630);
+  --floor-left: light-dark(#c2cad3, #151d26);
+  --floor-right: light-dark(#b1bac5, #121921);
+  --rack-top: light-dark(#4c82d8, #5b94ec);
+  --rack-left: light-dark(#2f63b8, #3b72cb);
+  --rack-right: light-dark(#264f95, #2e5ca8);
+  --deck-top: light-dark(#c9d1da, #465361);
+  --deck-left: light-dark(#a9b4c0, #364250);
+  --deck-right: light-dark(#98a4b2, #2c3743);
+  --stock-top: light-dark(#bac4cf, #4b5967);
+  --stock-left: light-dark(#a0acb9, #3b4754);
+  --stock-right: light-dark(#8d9aa8, #303b47);
+  --box-top: light-dark(#ddb483, #d3a874);
+  --box-left: light-dark(#c4965f, #b48651);
+  --box-right: light-dark(#ab7f4b, #97703f);
+  --wood-top: light-dark(#e3cba0, #c8ac7c);
+  --wood-left: light-dark(#c6a974, #a58958);
+  --wood-right: light-dark(#b1945f, #8c7347);
+  --robot-top: light-dark(#3a434e, #f0f4f8);
+  --robot-left: light-dark(#262d36, #c6d0da);
+  --robot-right: light-dark(#1b2129, #a7b3c0);
+  --grid: light-dark(#d8dee4, #25303b);
+  --lane: light-dark(#b4bec9, #3b4857);
+  --paint: light-dark(#7d8896, #8593a3);
+  --route: light-dark(#1f6feb, #58a6ff);
+  --seal: light-dark(#eed3af, #e6c79d);
+  --plate: light-dark(#525d6a, #dce4ec);
+  --ready: light-dark(#2da44e, #3fb950);
+  --empty: light-dark(#98a4b2, #556270);
+  --shadow: light-dark(rgb(27 33 41 / 0.16), rgb(0 0 0 / 0.4));
+  --control: light-dark(#7b8896, #64758a);
   --body: "Barlow", system-ui, sans-serif;
   --sign: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
   --gutter: clamp(1rem, 4vw, 2.5rem);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #10161d;
-    --surface: #18212b;
-    --ink: #e9eff5;
-    --muted: #9baab9;
-    --rule: #2a3744;
-    --link: #82b6ff;
-    --on-link: #0e1722;
-    --tape: #e3b341;
-    --code: #1c2732;
-
-    --floor-top: #1d2630;  --floor-left: #151d26;  --floor-right: #121921;
-    --rack-top: #5b94ec;   --rack-left: #3b72cb;   --rack-right: #2e5ca8;
-    --deck-top: #465361;   --deck-left: #364250;   --deck-right: #2c3743;
-    --stock-top: #4b5967;  --stock-left: #3b4754;  --stock-right: #303b47;
-    --box-top: #d3a874;    --box-left: #b48651;    --box-right: #97703f;
-    --wood-top: #c8ac7c;   --wood-left: #a58958;   --wood-right: #8c7347;
-    --robot-top: #f0f4f8;  --robot-left: #c6d0da;  --robot-right: #a7b3c0;
-    --grid: #25303b;  --lane: #3b4857;  --paint: #8593a3;  --route: #58a6ff;
-    --seal: #e6c79d;  --plate: #dce4ec; --ready: #3fb950;  --empty: #556270;
-    --shadow: rgb(0 0 0 / 0.4);
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -106,6 +103,29 @@ p { margin: 0; text-wrap: pretty; }
 .prose table { display: block; overflow-x: auto; border-collapse: collapse; }
 .prose :is(th, td) { padding: 0.5rem 1.25rem 0.5rem 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
 
+/* Code blocks carry both sets of colours */
+.astro-code, .astro-code span {
+  color: light-dark(var(--shiki-light), var(--shiki-dark)) !important;
+  background-color: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg)) !important;
+}
+
+/* Pictures that come in two versions */
+.when-dark { display: none; }
+:root[data-theme="dark"] .when-dark { display: block; }
+:root[data-theme="dark"] .when-light { display: none; }
 @media (prefers-color-scheme: dark) {
-  .astro-code, .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }
+  :root:not([data-theme="light"]) .when-dark { display: block; }
+  :root:not([data-theme="light"]) .when-light { display: none; }
+}
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+kbd { font: 500 0.875rem/1 var(--body); padding: 0.25rem 0.4rem; border: 1px solid var(--rule); border-radius: 3px; background: var(--page); color: var(--muted); }
+
+.rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
+
+/* Pages fade into each other, and a title travels from the list to its page */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: 0.22s; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
 }

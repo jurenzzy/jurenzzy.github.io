@@ -1,5 +1,6 @@
 ---
 title: Which floor is the robot driving on?
+short: Floor recognition
 summary: Recognising eight floor surfaces from a robot's motion sensor, and finding out why a great score was too good to be true.
 order: 2
 year: 2026

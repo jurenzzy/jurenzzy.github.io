@@ -3,6 +3,7 @@ import "@fontsource/barlow/400.css";
 import "@fontsource/barlow/500.css";
 import "@fontsource/barlow-semi-condensed/600.css";
 import "../styles/global.css";
+import Search from "../components/Search.astro";
 import { site } from "../site";
 
 interface Props {
@@ -40,6 +41,13 @@ const here = Astro.url.pathname;
     <meta property="og:image" content={image} />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Before the first paint, so a chosen theme never flashes.
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>
@@ -50,16 +58,26 @@ const here = Astro.url.pathname;
           <a href={href} aria-current={here.startsWith(href) ? "page" : undefined}>{label}</a>
         ))}
       </nav>
+      <button type="button" class="find" data-open-search hidden>Search <kbd data-key>Ctrl K</kbd></button>
     </header>
     <main id="content" class="wrap">
       <slot />
     </main>
     <footer class="wrap">
-      <a href={`mailto:${site.email}`}>{site.email}</a>
-      <a href={site.linkedin}>LinkedIn</a>
-      <a href={site.github}>GitHub</a>
-      <a href="/rss.xml">RSS</a>
+      <ul>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a> <button type="button" data-copy-email>Copy</button></li>
+        <li><a href={site.linkedin}>LinkedIn</a></li>
+        <li><a href={site.github}>GitHub</a></li>
+        <li><a href="/rss.xml">RSS</a></li>
+      </ul>
+      <fieldset>
+        <legend>Theme</legend>
+        {["System", "Light", "Dark"].map((name) => (
+          <label><input type="radio" name="theme" value={name.toLowerCase()} checked={name === "System"} /> {name}</label>
+        ))}
+      </fieldset>
     </footer>
+    <Search />
   </body>
 </html>
 
@@ -67,13 +85,30 @@ const here = Astro.url.pathname;
   .skip { position: absolute; left: -999rem; }
   .skip:focus { left: var(--gutter); top: 0.5rem; background: var(--surface); padding: 0.5rem 1rem; z-index: 1; }
 
-  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; padding-block: 1.25rem; }
-  .name { font: 600 1.375rem/1.4 var(--sign); color: var(--ink); text-decoration: none; }
-  nav { display: flex; gap: 1.5rem; }
-  nav a { color: var(--ink); text-decoration: none; padding-block: 0.25rem; border-bottom: 4px solid transparent; }
-  nav a:hover { border-color: var(--rule); }
-  nav a[aria-current] { border-color: var(--tape); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.75rem; padding-block: 1rem; }
+  .name { font: 600 1.375rem/2.75rem var(--sign); color: var(--ink); text-decoration: none; margin-right: auto; }
+  nav { display: flex; gap: 0.25rem 1.5rem; }
+  nav a { color: var(--ink); text-decoration: none; line-height: 2.25rem; border-block: 4px solid transparent; white-space: nowrap; }
+  nav a:hover { border-bottom-color: var(--rule); }
+  nav a[aria-current] { border-bottom-color: var(--tape); }
+  .find { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0 0.6rem 0 0.9rem; font: 400 1.0625rem/1 var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--control); border-radius: 3px; cursor: pointer; }
+  .find:hover { border-color: var(--link); }
+  .find[hidden] { display: none; }
 
-  footer { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-top: clamp(4rem, 9vw, 7rem); padding-block: 2rem 3rem; }
-  footer a { color: var(--muted); }
+  footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; margin-top: clamp(4rem, 9vw, 7rem); padding-block: 2rem 3rem; }
+  footer ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; margin: 0; padding: 0; list-style: none; line-height: 2.5rem; }
+  footer a, footer li button { color: var(--muted); }
+  footer li button { padding: 0.25rem 0.35rem; font: inherit; line-height: 1.6; background: none; border: 0; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+  footer :is(a, li button):hover { color: var(--ink); }
+  fieldset { display: flex; align-items: center; gap: 0 1rem; margin: 0; padding: 0; border: 0; color: var(--muted); }
+  legend { float: left; margin-right: 1rem; padding: 0; line-height: 2.5rem; }
+  label { display: inline-flex; align-items: center; gap: 0.4rem; line-height: 2.5rem; cursor: pointer; }
+  label:has(:checked) { color: var(--ink); }
+  input { accent-color: var(--link); width: 1.05rem; height: 1.05rem; margin: 0; }
+
+  @media (max-width: 48rem) {
+    nav { order: 3; width: 100%; justify-content: space-between; gap: 0.75rem; }
+    .find kbd { display: none; }
+    .find { padding-inline: 0.9rem; }
+  }
 </style>

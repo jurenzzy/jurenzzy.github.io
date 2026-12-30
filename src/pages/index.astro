@@ -4,26 +4,15 @@ import Picture from "../components/Picture.astro";
 import PostRow from "../components/PostRow.astro";
 import ProjectRow from "../components/ProjectRow.astro";
 import Warehouse from "../components/Warehouse.astro";
-import { getPosts, getProjects } from "../lib/content";
-import { RACK_A, RACK_B } from "../lib/warehouse";
+import { getItems, getPosts, getProjects } from "../lib/content";
 
-const projects = await getProjects();
+const items = await getItems();
+const [lead, ...rest] = await getProjects();
 const posts = await getPosts();
-
-// Rack B holds the first six projects, rack A the four newest posts.
-const items = [
-  ...projects.slice(0, RACK_B.length).map(({ id, data }, i) => ({
-    bay: RACK_B[i], title: data.title, summary: data.summary, href: `/projects/${id}/`, action: "Open project",
-  })),
-  ...posts.slice(0, RACK_A.length).map(({ id, data }, i) => ({
-    bay: RACK_A[i], title: data.title, summary: data.summary, href: `/blog/${id}/`, action: "Read post",
-  })),
-];
-const [lead, ...rest] = projects;
 ---
 
 <Base>
-  <Warehouse items={items} />
+  <Warehouse projects={items.projects} posts={items.posts} />
 
   <section class="section">
     <div class="section-head">
@@ -31,17 +20,15 @@ const [lead, ...rest] = projects;
       <a href="/projects/">All projects</a>
     </div>
     <article class="lead">
-      {lead.data.image && <Picture image={lead.data.image} imageDark={lead.data.imageDark} alt={lead.data.imageAlt} />}
-      <div>
-        <h3><a href={`/projects/${lead.id}/`}>{lead.data.title}</a></h3>
+      {lead.data.image && <div><Picture image={lead.data.image} imageDark={lead.data.imageDark} alt={lead.data.imageAlt} /></div>}
+      <div class="words">
+        <h3><a href={`/projects/${lead.id}/`} style={`view-transition-name: title-${lead.id}`}>{lead.data.title}</a></h3>
         <p>{lead.data.summary}</p>
         <p class="muted">{lead.data.tools.join(", ")}</p>
       </div>
     </article>
     <ul class="rows">
-      {rest.slice(0, 3).map(({ id, data }, i) => (
-        <ProjectRow code={RACK_B[i + 1]} href={`/projects/${id}/`} title={data.title} summary={data.summary} tools={data.tools} />
-      ))}
+      {rest.slice(0, 3).map(({ id, data }) => <ProjectRow id={id} {...data} />)}
     </ul>
   </section>
 
@@ -52,18 +39,18 @@ const [lead, ...rest] = projects;
         <a href="/blog/">All posts</a>
       </div>
       <ul class="rows">
-        {posts.slice(0, 3).map(({ id, data }) => <PostRow href={`/blog/${id}/`} {...data} />)}
+        {posts.slice(0, 3).map(({ id, data, body }) => <PostRow id={id} body={body} {...data} />)}
       </ul>
     </section>
   )}
 </Base>
 
 <style>
-  .rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
-  .lead { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem 2.5rem; align-items: center; margin-bottom: 3rem; }
-  .lead div { display: grid; gap: 0.75rem; }
+  .lead { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem 2.5rem; align-items: center; margin-bottom: 3rem; }
+  .lead .words { display: grid; gap: 0.75rem; }
   .lead h3 { font-size: 1.875rem; }
-  .lead h3 a { color: var(--ink); text-decoration: none; }
-  .lead h3 a:hover { text-decoration: underline; }
+  .lead h3 a { color: var(--ink); text-decoration-color: var(--control); }
+  .lead h3 a::after { content: ""; position: absolute; inset: 0; }
+  .lead:hover h3 a { color: var(--link); text-decoration-color: currentcolor; }
   @media (max-width: 48rem) { .lead { grid-template-columns: minmax(0, 1fr); } }
 </style>

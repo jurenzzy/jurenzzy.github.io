@@ -1,5 +1,6 @@
 ---
 title: BusStopSplit
+short: BusStopSplit
 summary: Split's buses live on a map, from the GPS hardware on the bus to the web app. 4th place in Croatia in 2020.
 order: 4
 year: 2020

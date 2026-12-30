@@ -23,7 +23,8 @@ export const DECK = 0.3;
 export const RACK_A = ["A1", "A2", "A3", "A4"];
 export const RACK_B = ["B1", "B2", "B3", "B4", "B5", "B6"];
 
-export const VIEW = { width: 1200, height: 652 };
+/** The part of the drawing that is shown. */
+export const VIEW_BOX = { x: 80, y: 6, width: 1040, height: 632 };
 const O = { x: 527, y: 104 };
 const U = { x: 58, y: 29, z: 62 };
 

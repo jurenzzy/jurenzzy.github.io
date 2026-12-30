@@ -1,0 +1,22 @@
+---
+interface Link {
+  label: string;
+  href: string;
+}
+interface Props extends Link {
+  title: string;
+  all: Link;
+}
+const { label, title, href, all } = Astro.props;
+---
+
+<nav aria-label={label}>
+  <p class="muted">{label}</p>
+  <p class="title"><a href={href}>{title}</a></p>
+  <p><a href={all.href}>{all.label}</a></p>
+</nav>
+
+<style>
+  nav { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .title { font: 600 1.75rem/1.2 var(--sign); margin: 0.15rem 0 0.9rem; }
+</style>

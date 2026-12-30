@@ -1,5 +1,6 @@
 ---
 title: Digital twin of a warehouse slot
+short: Digital twin
 summary: A real box on my desk and its copy in NVIDIA Isaac Sim that stay in step, in both directions. My bachelor's thesis.
 order: 1
 year: 2026

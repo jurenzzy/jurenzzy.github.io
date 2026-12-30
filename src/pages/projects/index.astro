@@ -12,12 +12,6 @@ const projects = await getProjects();
     <p>From a bus tracker I built at 16 to a box on my desk that has a twin in a simulated warehouse.</p>
   </div>
   <ul class="rows">
-    {projects.map(({ id, data }) => (
-      <ProjectRow code={String(data.year)} href={`/projects/${id}/`} title={data.title} summary={data.summary} tools={data.tools} />
-    ))}
+    {projects.map(({ id, data }) => <ProjectRow id={id} {...data} />)}
   </ul>
 </Base>
-
-<style>
-  .rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--rule); }
-</style>

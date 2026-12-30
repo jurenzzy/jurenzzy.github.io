@@ -1,22 +1,15 @@
 ---
-import { VIEW, drawScene } from "../lib/warehouse";
-
-export interface Item {
-  bay: string;
-  title: string;
-  summary: string;
-  href: string;
-  action: string;
-}
+import type { Item } from "../lib/content";
+import BoxButtons from "./BoxButtons.astro";
+import Scene from "./Scene.astro";
 
 interface Props {
-  items: Item[];
+  projects: Item[];
+  posts: Item[];
 }
-
-const { items } = Astro.props;
-const scene = drawScene(new Map(items.map((item) => [item.bay, item.title])));
-const first = items.find((item) => item.bay === "B1") ?? items[0];
-const sorted = [...items].sort((a, b) => a.bay.localeCompare(b.bay));
+const { projects, posts } = Astro.props;
+const items = [...projects, ...posts];
+const first = items[0];
 ---
 
 <section class="hero" data-warehouse data-first={first.bay}>
@@ -29,20 +22,15 @@ const sorted = [...items].sort((a, b) => a.bay.localeCompare(b.bay));
     <p>Every box in this warehouse is one of my projects or posts. Pick one and the robot will bring it.</p>
   </div>
 
-  <div class="scene">
-    <svg viewBox={`80 6 1040 ${VIEW.height - 20}`} aria-hidden="true" set:html={scene} />
-    <div class="bays" role="group" aria-label="Boxes in the warehouse">
-      {sorted.map(({ bay, title }) => (
-        <button type="button" data-pick={bay} data-title={title} aria-label={`Fetch box ${bay}: ${title}`}>{bay}</button>
-      ))}
-      <button type="button" class="restock" data-restock hidden>Put the boxes back</button>
-    </div>
+  <div class="floor">
+    <Scene items={items} />
+    <BoxButtons projects={projects} posts={posts} />
   </div>
 
-  <div class="label" aria-live="polite">
+  <div class="label">
     {items.map(({ bay, title, summary, href, action }) => (
       <article data-card={bay} hidden={bay !== first.bay}>
-        <p class="code">{bay}</p>
+        <p class="code" aria-hidden="true">{bay}</p>
         <div>
           <h2><a href={href}>{title}</a></h2>
           <p>{summary}</p>
@@ -50,204 +38,125 @@ const sorted = [...items].sort((a, b) => a.bay.localeCompare(b.bay));
         </div>
       </article>
     ))}
+    <div class="tracking" data-tracking data-stage="shelf">
+      <ol aria-hidden="true">
+        <li>Ordered</li>
+        <li>Picked up</li>
+        <li>On the pallet</li>
+      </ol>
+      <p><span role="status" data-status>On the shelf.</span> <button type="button" data-reset hidden>Put the boxes back</button></p>
+    </div>
   </div>
 </section>
 
 <style>
   .hero {
     display: grid;
-    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
-    grid-template-areas: "words scene" "label scene";
+    grid-template-columns: minmax(0, 23.5rem) minmax(0, 1fr);
+    grid-template-areas: "words floor" "label floor";
     grid-template-rows: auto 1fr;
-    gap: 2rem clamp(1.5rem, 3vw, 3rem);
-    padding-top: clamp(1rem, 3vw, 2.5rem);
+    gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
+    padding-top: clamp(0.75rem, 1.5vw, 1.25rem);
   }
   .words { grid-area: words; display: grid; gap: 1.1rem; align-content: start; }
+  .words h1 { font-size: clamp(2.5rem, 1.9rem + 1.8vw, 3.2rem); }
   .words p:first-of-type { color: var(--muted); }
-  .scene { grid-area: scene; align-self: center; }
-  .scene svg { width: 100%; overflow: visible; }
-
-  .bays { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
-  .bays button {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0 0.75rem;
-    font: 600 1.0625rem/1 var(--sign);
-    color: var(--ink);
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 3px;
-    cursor: pointer;
-  }
-  .bays button:hover { border-color: var(--link); }
-  .bays button.chosen { border-color: var(--link); box-shadow: inset 0 -4px 0 var(--tape); }
-  .bays button.taken { color: var(--muted); background: transparent; }
-  .bays .restock { background: none; border-color: transparent; color: var(--link); font: 500 1rem/1 var(--body); }
+  .floor { grid-area: floor; align-self: center; display: grid; gap: 1rem; }
 
   /* The label that would be stuck on the box */
   .label { grid-area: label; align-self: start; background: var(--surface); border: 1px solid var(--rule); border-top: 6px solid var(--tape); }
-  .label article { display: grid; grid-template-columns: auto 1fr; gap: 0 1.1rem; padding: 1.1rem 1.25rem 1.35rem; }
-  .label article[hidden] { display: none; }
-  .label .code { font: 600 2.5rem/1 var(--sign); color: var(--muted); }
-  .label h2 { font-size: 1.375rem; }
-  .label h2 a { color: var(--ink); text-decoration: none; }
-  .label h2 a:hover { text-decoration: underline; }
-  .label article p:not(.code) { font-size: 1.0625rem; line-height: 1.5; margin: 0.5rem 0 1rem; }
+  article { display: grid; grid-template-columns: 2.75rem 1fr; gap: 0 1rem; padding: 1.1rem 1.25rem 1.25rem; min-height: 12.75rem; }
+  article[hidden] { display: none; }
+  .code { font: 600 2.25rem/1 var(--sign); color: var(--muted); }
+  h2 { font-size: 1.375rem; }
+  h2 a { color: var(--ink); text-decoration: none; }
+  h2 a:hover { text-decoration: underline; }
+  article div p { font-size: 1.0625rem; line-height: 1.5; margin: 0.5rem 0 1rem; }
 
-  .scene :global(.floor-text) { font-family: var(--sign); font-weight: 600; fill: var(--paint); }
-  .scene :global(.lamp) { fill: var(--empty); }
-  .scene :global(.lamp.ready) { fill: var(--ready); }
-  .scene :global(.lamp.active) { fill: var(--tape); r: 9px; }
-  .scene :global([data-pick]) { cursor: pointer; }
+  .tracking { padding: 1rem 1.25rem 1.1rem; border-top: 1px dashed var(--control); font-size: 1rem; }
+  .tracking ol { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 0.6rem; padding: 0; list-style: none; font-size: 0.9375rem; color: var(--muted); }
+  .tracking li { position: relative; padding-top: 1.1rem; }
+  .tracking li::before { content: ""; position: absolute; top: 0; left: 0; width: 0.75rem; height: 0.75rem; border-radius: 50%; border: 2px solid var(--control); background: var(--surface); z-index: 1; }
+  .tracking li:not(:last-child)::after { content: ""; position: absolute; top: calc(0.375rem - 1px); left: 0; right: 0; height: 2px; background: var(--rule); }
+  .tracking:is([data-stage="ordered"], [data-stage="picked"], [data-stage="delivered"]) li:nth-child(1),
+  .tracking:is([data-stage="picked"], [data-stage="delivered"]) li:nth-child(2),
+  .tracking[data-stage="delivered"] li:nth-child(3) { color: var(--ink); }
+  .tracking:is([data-stage="ordered"], [data-stage="picked"], [data-stage="delivered"]) li:nth-child(1)::before,
+  .tracking:is([data-stage="picked"], [data-stage="delivered"]) li:nth-child(2)::before,
+  .tracking[data-stage="delivered"] li:nth-child(3)::before { background: var(--link); border-color: var(--link); }
+  .tracking:is([data-stage="picked"], [data-stage="delivered"]) li:nth-child(1)::after,
+  .tracking[data-stage="delivered"] li:nth-child(2)::after { background: var(--link); }
+  .tracking p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; min-height: 1.6em; }
+  .tracking button { padding: 0; font: inherit; color: var(--link); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
 
-  @media (max-width: 60rem) {
-    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "words" "scene" "label"; grid-template-rows: none; gap: 1.5rem; }
-    .words { max-width: 36rem; }
-    .label { max-width: 36rem; width: 100%; }
+  @media (max-width: 62rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "words" "floor" "label"; grid-template-rows: none; gap: 1.5rem; }
+    .words, .label { max-width: 36rem; width: 100%; }
+    article { min-height: 0; }
   }
 </style>
 
 <script>
-  import { DECK, DOCK, DROP, bayShelf, bayStop, palletPlace, polyline, route, shift } from "../lib/warehouse";
-  import type { Point, Spot } from "../lib/warehouse";
+  import { createRobot, nameBoxes } from "../lib/robot";
+  import type { Stage } from "../lib/robot";
 
   const root = document.querySelector<HTMLElement>("[data-warehouse]");
   if (root) start(root);
 
   function start(root: HTMLElement) {
-    const get = (selector: string) => root.querySelector<SVGGElement>(selector)!;
-    const robot = get("[data-robot]");
-    const behind = get("[data-behind]");
-    const front = get("[data-front]");
-    const path = get("[data-route]");
-    const restock = root.querySelector<HTMLButtonElement>("[data-restock]")!;
-    const lamp = (bay: string) => get(`[data-lamp="${bay}"]`);
-    const button = (bay: string) => root.querySelector<HTMLButtonElement>(`button[data-pick="${bay}"]`)!;
-    const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    const speed = 5.2; // floor units per second
-
-    const bays = [...root.querySelectorAll<HTMLElement>("[data-card]")].map((card) => card.dataset.card!);
-    const boxes = new Map(bays.map((bay) => [bay, get(`[data-box="${bay}"]`)]));
-    const queue: string[] = [];
-    const pallet: string[] = [];
-    let carrying = "";
-    let busy = false;
+    const scene = root.querySelector<HTMLElement>("[data-scene]")!;
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-card]")];
+    const buttons = new Map([...root.querySelectorAll<HTMLElement>("button[data-pick]")].map((b) => [b.dataset.pick!, b]));
+    const tracking = root.querySelector<HTMLElement>("[data-tracking]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const reset = root.querySelector<HTMLButtonElement>("[data-reset]")!;
+    const names = new Map([...buttons].map(([bay, b]) => [bay, b.querySelector(".name")!.textContent!]));
+    const bays = [...buttons.keys()];
+    let shown = root.dataset.first!;
     let touched = false;
-    let robotAt: Point = DOCK;
 
-    bays.forEach((bay) => lamp(bay).classList.add("ready"));
+    const robot = createRobot(scene, { bays, onChange: report });
+    nameBoxes(scene, names, (bay) => buttons.forEach((b, key) => b.classList.toggle("near", key === bay)));
 
-    const stand = (thing: SVGGElement, spot: Point | Spot) =>
-      thing.setAttribute("transform", `translate(${shift(spot).map((v) => v.toFixed(1)).join(" ")})`);
-
-    /** Moves from one spot to another, slowing down at both ends. */
-    function glide(from: readonly number[], to: readonly number[], ms: number, draw: (spot: Spot) => void) {
-      return new Promise<void>((done) => {
-        const began = performance.now();
-        const step = (now: number) => {
-          const t = Math.min(Math.max((now - began) / ms, 0), 1);
-          const eased = t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
-          draw(from.map((v, i) => v + (to[i] - v) * eased) as unknown as Spot);
-          if (t < 1) requestAnimationFrame(step);
-          else done();
-        };
-        requestAnimationFrame(step);
-      });
-    }
-
-    async function drive(to: Point, box?: SVGGElement, stopEarly = () => false) {
-      const corners = route(robotAt, to);
-      for (let i = 1; i < corners.length && !stopEarly(); i++) {
-        const [p, q] = [corners[i - 1], corners[i]];
-        const far = Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
-        await glide(p, q, Math.max(200, (far / speed) * 1000), ([x, y]) => {
-          stand(robot, [x, y]);
-          if (box) stand(box, [x, y, DECK]);
-        });
-        robotAt = q;
+    function sentence(stage: Stage, ahead: number) {
+      if (stage === "ordered") {
+        if (ahead > 0) return `Ordered. ${ahead} ${ahead === 1 ? "box is" : "boxes are"} ahead of it.`;
+        return "Ordered. The robot is on its way.";
       }
+      if (stage === "picked") return "Picked up, on its way to you.";
+      return stage === "delivered" ? "Delivered." : "On the shelf.";
     }
 
-    async function deliver(bay: string) {
-      const box = boxes.get(bay)!;
-      const place = palletPlace(pallet.length);
-      carrying = bay;
-      lamp(bay).classList.add("active");
-
-      if (!calm.matches) {
-        const stop = bayStop(bay);
-        path.setAttribute("points", polyline([...route(robotAt, stop), ...route(stop, DROP)]));
-        await drive(stop);
-        behind.append(box);
-        lamp(bay).classList.remove("active", "ready");
-        await glide(bayShelf(bay), [...stop, DECK], 420, (spot) => stand(box, spot));
-        await drive(DROP, box);
-        const above: Spot = [DROP[0], DROP[1], place[2] + 0.6];
-        const over: Spot = [place[0], place[1], place[2] + 0.6];
-        await glide([...DROP, DECK], above, 240, (spot) => stand(box, spot));
-        front.append(box);
-        await glide(above, over, 260, (spot) => stand(box, spot));
-        await glide(over, place, 200, (spot) => stand(box, spot));
-        path.removeAttribute("points");
-      }
-      front.append(box);
-      stand(box, place);
-      lamp(bay).classList.remove("active", "ready");
-      button(bay).classList.add("taken");
-      pallet.push(bay);
-      carrying = "";
-    }
-
-    async function work() {
-      if (busy) return;
-      busy = true;
-      restock.hidden = true;
-      while (queue.length) {
-        await deliver(queue.shift()!);
-        if (!queue.length && !calm.matches) await drive(DOCK, undefined, () => queue.length > 0);
-      }
-      busy = false;
-      restock.hidden = false;
-    }
-
-    function show(bay: string) {
-      root.querySelectorAll<HTMLElement>("[data-card]").forEach((card) => (card.hidden = card.dataset.card !== bay));
-      bays.forEach((b) => button(b).classList.toggle("chosen", b === bay));
+    function report(stages: Map<string, Stage>, queue: string[]) {
+      const stage = stages.get(shown) ?? "shelf";
+      tracking.dataset.stage = stage;
+      const text = sentence(stage, queue.indexOf(shown));
+      if (status.textContent !== text) status.textContent = text;
+      buttons.forEach((b, bay) => b.classList.toggle("taken", stages.get(bay) === "delivered"));
+      reset.hidden = [...stages.values()].every((s) => s === "shelf");
     }
 
     function pick(bay: string) {
-      show(bay);
-      if (bay === carrying || pallet.includes(bay) || queue.includes(bay)) return;
-      queue.push(bay);
-      work();
+      shown = bay;
+      cards.forEach((card) => (card.hidden = card.dataset.card !== bay));
+      buttons.forEach((b, key) => b.classList.toggle("chosen", key === bay));
+      if (robot.stage(bay) === "shelf") robot.order(bay);
+      else robot.refresh();
     }
 
     root.addEventListener("click", (event) => {
-      const target = (event.target as Element).closest("[data-pick]");
-      if (!target) return;
-      touched = true;
-      pick(target.getAttribute("data-pick")!);
-    });
-
-    root.addEventListener("pointerover", (event) => {
       const bay = (event.target as Element).closest("[data-pick]")?.getAttribute("data-pick");
-      bays.forEach((b) => lamp(b).classList.toggle("active", b === bay || b === carrying));
+      if (!bay) return;
+      touched = true;
+      pick(bay);
     });
-
-    restock.addEventListener("click", () => {
-      for (const bay of pallet.splice(0)) {
-        const box = boxes.get(bay)!;
-        get(`[data-shelf="${bay}"]`).append(box);
-        stand(box, bayShelf(bay));
-        lamp(bay).classList.add("ready");
-        button(bay).classList.remove("taken");
-      }
-      restock.hidden = true;
-      button(root.dataset.first!).focus();
+    reset.addEventListener("click", () => {
+      robot.reset();
+      buttons.get(shown)!.focus();
     });
 
     // One delivery on arrival, so visitors see what the warehouse does.
-    show(root.dataset.first!);
-    if (!calm.matches) setTimeout(() => touched || pick(root.dataset.first!), 900);
+    buttons.get(shown)!.classList.add("chosen");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(() => touched || pick(shown), 900);
   }
 </script>

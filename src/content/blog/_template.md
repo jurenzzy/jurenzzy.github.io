@@ -1,5 +1,6 @@
 ---
 title: Title of the post
+short: Short name
 summary: One sentence that tells the reader what they will get.
 date: 2027-01-15
 draft: true        # delete this line, or set it to false, to publish

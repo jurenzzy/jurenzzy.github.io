@@ -1,5 +1,6 @@
 ---
 title: Project name
+short: Short name
 summary: One or two sentences. What it does, for whom, and what came out of it.
 order: 6            # position in the list; the first six also get a box in the warehouse
 year: 2027

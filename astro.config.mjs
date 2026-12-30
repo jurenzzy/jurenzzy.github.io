@@ -6,6 +6,6 @@ export default defineConfig({
   integrations: [sitemap()],
   compressHTML: true,
   markdown: {
-    shikiConfig: { themes: { light: "github-light", dark: "github-dark" } },
+    shikiConfig: { themes: { light: "github-light", dark: "github-dark" }, defaultColor: false },
   },
 });
